@@ -25,7 +25,7 @@
 (define-library (srfi 283)
   (export check-of procedure-checks-of
           type-of procedure-types-of
-          type->check check->sexp)
+          type->check check->sexp type->sexp)
   (import (scheme base))
   (cond-expand
     (chibi
@@ -33,4 +33,45 @@
      (include "chibi.scm"))
     (teeny
      (import (init))
-     (include "teeny.scm"))))
+     (include "teeny.scm"))
+    ;; Portable version
+    (else
+     (begin
+       (define (check-of datum)
+         ;; Add environment? and parameter? whenever SRFI 282 is supported
+         (cond
+          ((eof-object? datum) eof-object?)
+          ((string? datum) string?)
+          ((symbol? datum) symbol?)
+          ((pair? datum) pair?)
+          ((procedure? datum) procedure?)
+          ((char? datum) char?)
+          ((input-port? datum) input-port?)
+          ((output-port? datum) output-port?)
+          ((port? datum) port?)
+          ((vector? datum) vector?)
+          ((promise? datum) promise?)
+          ((bytevector? datum) bytevector?)
+          ((boolean? datum) boolean?)
+          ((null? datum) null?)
+          ((error-object? datum) error-object?)
+          ((exact-integer? datum) exact-integer?)
+          ((integer? datum) integer?)
+          ((real? datum) real?)
+          ((complex? datum) complex?)
+          ((number? datum) number?)
+          (else #f)))
+       (define (type-of datum)
+         (check-of datum))
+
+       (define (procedure-checks-of proc)
+         #f)
+       (define (procedure-types-of proc)
+         #f)
+
+       (define (check->sexp check)
+         #f)
+       (define (type->check type)
+         #f)
+       (define (type->sexp type)
+         #f)))))

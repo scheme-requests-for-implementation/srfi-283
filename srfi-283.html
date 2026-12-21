@@ -41,11 +41,11 @@ SPDX-License-Identifier: MIT
 
 <p>
   This SRFI focuses on the introspection and type inference sides of typing / checking.
-  It provides procedures deriving types / checks for arbitrary data.
-  <a href="#spec--check--procedure">procedure-checks-of</a> and <a href="#spec--check--value">check-of</a> work with checks, as in SRFI 253.
+  It provides procedures deriving types / checks for arbitrary pieces of Scheme data.
+  <a href="#spec--check--procedure">procedure-checks-of</a> and <a href="#spec--check--value">check-of</a> work with checks / predicates, as in SRFI 253.
   <a href="#spec--type--procedure">procedure-types-of</a> and <a href="#spec--type--value">type-of</a> work with implementation-specific types.
   <a href="#spec--util--type-to-check">type-&gt;check</a> allows to turn implementation-specific types into portable checks,
-  while <a href="#spec--util--check-to-sexp">check-&gt;sexp</a> provides a way to serialize opaque checks into more readable s-expressions.
+  while <a href="#spec--util--check-to-sexp">check-&gt;sexp</a> and <a href="#spec--util--type-to-sexp">type-&gt;sexp</a> provide ways to serialize opaque checks / types into more readable s-expressions.
 </p>
 
 <h2 id="issues">Issues</h2>
@@ -61,24 +61,25 @@ SPDX-License-Identifier: MIT
     <a href="#spec">Specification</a>
     <ul>
       <li>
-        <a href="#spec--check">Check-level API #</a>
+        <a href="#spec--check">Check-level API</a>
         <ul>
-          <li><a href="#spec--check--procedure">procedure-checks-of proc ⟹ &lt;signatures>#</a></li>
-          <li><a href="#spec--check--value">check-of obj ⟹ procedure | #f #</a></li>
+          <li><a href="#spec--check--procedure">procedure-checks-of proc ⟹ &lt;signatures&gt;</a></li>
+          <li><a href="#spec--check--value">check-of obj ⟹ procedure | #f</a></li>
         </ul>
       </li>
       <li>
         <a href="#spec--type">Type-level API</a>
         <ul>
-          <li><a href="#spec--type--procedure">procedure-types-of proc ⟹ &lt;signatures> (modified) #</a></li>
-          <li><a href="#spec--type--value">type-of obj ⟹ implementation-specific #</a></li>
+          <li><a href="#spec--type--procedure">procedure-types-of proc ⟹ &lt;signatures&gt; (modified)</a></li>
+          <li><a href="#spec--type--value">type-of obj ⟹ implementation-specific</a></li>
         </ul>
       </li>
       <li>
         <a href="#spec--util">Utilities #</a>
         <ul>
-          <li><a href="#spec--util--check-to-sexp">check->sexp proc ⟹ list | symbol | #f #</a></li>
-          <li><a href="#spec--util--type-to-check">type->check type ⟹ procedure | #f #</a></li>
+          <li><a href="#spec--util--check-to-sexp">check->sexp proc ⟹ list | symbol | #f</a></li>
+          <li><a href="#spec--util--type-to-check">type->check type ⟹ procedure | #f</a></li>
+          <li><a href="#spec--util--type-to-sexp">type->sexp type ⟹ list | symbol | #f</a></li>
           <li><a href="#spec--util--symbol">Symbol Type Introspection</a></li>
         </ul>
       </li>
@@ -131,7 +132,7 @@ and allows peeking behind the implementation scaffolds for types.
   (One has yet to prove either.)
   However, checks capture the inherent dynamicity of Scheme values and are flexible enough for useful contract declaration.
   Introspecting the checks attached to the value / symbol / procedure is as useful as defining them.
-  This section defines two procedures providing a complete set of introspection operations on procedures and values.
+  This section defines two procedures providing a (presumably) complete set of introspection operations on procedures and values.
 </p>
 
 <p>
@@ -159,6 +160,7 @@ and allows peeking behind the implementation scaffolds for types.
   Accepts a procedure, possibly defined with
   <a href="https://srfi.schemers.org/srfi-253/srfi-253.html#spec--define-checked">SRFI 253 syntax</a>
   or otherwise checked / typed.
+  And returns checks (predicates) its arguments must satisfy.
   The (ad-hoc) format of the returned values is:
 </p>
 
@@ -174,11 +176,12 @@ and allows peeking behind the implementation scaffolds for types.
 
 &lt;returns&gt; :
    #f                          ;; The number and format of return values is unknown
+   &lt;check&gt;                     ;; A single check that a list of all return values must satisfy
    | (&lt;check&gt; ...)             ;; Exact number of return values conforming to provided checks
 
 &lt;check&gt; :
-   #f                          ;; Any value
-   | &lt;procedure&gt;               ;; Value conforming to the procedure check, as per SRFI 253
+   #f                          ;; Unknown value
+   | &lt;procedure&gt;               ;; Value conforming to the procedure check / predicate, as per SRFI 253
 </pre>
 
 <p>
@@ -188,37 +191,46 @@ and allows peeking behind the implementation scaffolds for types.
 <ul>
   <li> Procedures can have multiple arities / signatures, possibly due to being created with
     <a href="https://standards.scheme.org/r7rs-html5/index.html#case-lambda">case-lambda</a>
-    or implementation-specific generic procedure facilities.
+    or implementation-specific generic / multi-arity procedure facilities.
   <li> Every signature can be either required-only, required+rest, or rest-only.
     <ul>
       <li> <a href="https://practical-scheme.net/wiliki/schemexref.cgi?Concept%3AExtendedLambdaList">Extended lambda lists</a>
         are conveniently ignored by this SRFI, unless it’s <a href="#spec--type--procedure">procedure-types-of</a>.
     </ul>
   <li> Every argument, including rest argument, can have a check procedure attached, or it might not have, thus <code>#f</code> as “any value” placeholder.
+  <li> Rest argument check needs to accept the rest argument as a list of values, and not as individual values, for flexibility and type-heterogeneous signatures.
+  <li> Not all procedures return a consistent number of values at all times, which mandates a single procedure shape for a return check.
 </ul>
 
 <pre>
 (procedure-checks-of not-introspectable)
 ;; =&gt; #f
+
+;; Square brackets are used as parentheses alternative, for readability
 (procedure-checks-of identity)
 ;; =&gt; ([(#f) (#f)])
-;; Square brackets are used as parentheses alternative, for readability
+
 (procedure-checks-of <a href="https://standards.scheme.org/r7rs-html5/index.html#procedure?">procedure?</a>)
 ;; =&gt; ([(#f) (<a href="https://standards.scheme.org/r7rs-html5/index.html#boolean?">#&lt;procedure boolean?&gt;</a>)])
+
 (procedure-checks-of <a href="https://standards.scheme.org/r7rs-html5/index.html#map">map</a>)
-;; =&gt; ([(#&lt;procedure procedure?&gt; <a href="https://standards.scheme.org/r7rs-html5/index.html#list?">#&lt;procedure list?&gt;</a> . #&lt;procedure list?&gt;) (#&lt;procedure list?&gt;)])
+;; =&gt; ([(#&lt;procedure procedure?&gt; <a href="https://standards.scheme.org/r7rs-html5/index.html#list?">#&lt;procedure list?&gt;</a> . #&lt;procedure (cut each list? &lt;&gt;)&gt;) (#&lt;procedure list?&gt;)])
+
 (procedure-checks-of <a href="https://standards.scheme.org/r7rs-html5/index.html#+">+</a>)
 ;; =&gt; ([<a href="https://standards.scheme.org/r7rs-html5/index.html#number?">#&lt;procedure number?&gt;</a> (#&lt;procedure number?&gt;)])
+
 (procedure-checks-of <a href="https://standards.scheme.org/r7rs-html5/index.html#truncate/">truncate/</a>)
 ;; =&gt; ([(<a href="https://standards.scheme.org/r7rs-html5/index.html#integer?">#&lt;procedure integer?&gt;</a> #&lt;procedure integer?&gt;) (#&lt;procedure integer?&gt; #&lt;procedure integer?&gt;)])
+
 (procedure-checks-of <a href="https://standards.scheme.org/r7rs-html5/index.html#vector-copy">vector-copy</a>)
 ;; =&gt; ([(<a href="https://standards.scheme.org/r7rs-html5/index.html#vector?">#&lt;procedure vector?&gt;</a>) (#&lt;procedure vector?&gt;)]
        [(#&lt;procedure vector?&gt; #&lt;procedure integer?&gt;) (#&lt;procedure vector?&gt;)]
        [(#&lt;procedure vector?&gt; #&lt;procedure integer?&gt; #&lt;procedure integer?&gt;) (#&lt;procedure vector?&gt;)])
 ;; or, depending on what vector-copy compiles to:
-;; =&gt; ([(#&lt;procedure vector?&gt; . #&lt;procedure integer?&gt;) (#&lt;procedure vector?&gt;)])
+;; =&gt; ([(#&lt;procedure vector?&gt; . #&lt;procedure (cut each integer? &lt;&gt;)&gt;) (#&lt;procedure vector?&gt;)])
 ;; or even:
 ;; =&gt; ([(#&lt;procedure vector?&gt; . #f) (#&lt;procedure vector?&gt;)])
+
 (procedure-checks-of procedure-checks-of)
 ;; =&gt; ([(#&lt;procedure procedure?&gt;) (#&lt;procedure (<a href="https://srfi.schemers.org/srfi-235/srfi-235.html#specification:~:text=%28%28-,disjoin%20predicate%20%2E%2E%2E,-%29%20arg%20%2E%2E%2E%29">disjoin</a> boolean? pair?)&gt;)])
 </pre>
@@ -239,7 +251,10 @@ and allows peeking behind the implementation scaffolds for types.
          [[(args ...) #f] #| arg checks only |#]
          [[(args ...) (returns ...)] #| required arglist|#]
          [[(args ... . rest) (returns ...)] #| required+rest arglist|#]
-         [[rest (returns ...)] #| rest-only arglist|#]))
+         [[rest (returns ...)] #| rest-only arglist|#]
+         [[(args ...) returns] #| required arglist + variadic returns|#]
+         [[(args ... . rest) returns] #| required+rest arglist and variadic returns |#]
+         [[rest returns] #| rest-only + variadic returns|#]))
      (procedure-checks-of proc))
 </pre>
 <p>
@@ -250,17 +265,32 @@ and allows peeking behind the implementation scaffolds for types.
 
 <div class=note>
 <p>
-  Note also that
-  the argument signature for a variadic-only procedure with unknown variadic type
-  and the signature for a procedure with unknown arguments and their types are the same—<code>#f</code>.
+  The argument signature for a variadic-only procedure with unknown variadic type
+  and the signature for a procedure with unknown arguments / types are the same—<code>#f</code>.
   This is a corner case that’s too rare, inconsequential, and complicated to be handled in this SRFI.
 </p>
+<p>
+  <code>#f</code> in place of regular argument must mean “unknown type,” not “any type.”
+  “Any” is perfectly expressible with <code>(<a href="https://srfi.schemers.org/srfi-235/srfi-235.html#specification:~:text=constantly">constantly</a> #t)</code> check.
+</p>
+<p>
+  An <code>#f</code> rest argument means that arguments after the described positional ones are unknown.
+  It might mean either that:
+</p>
+
+<ul>
+  <li> Rest arguments are untyped / unchecked;
+  <li> Rest arguments are heterogeneous and not describable;
+  <li> Rest arguments might be extended / optional / keyword / other arguments not expressible portably;
+  <li> There are more required (and possibly non-required) arguments but they defy descriptions. Not recommended to use this way, but is technically consistent with this SRFI.
+</ul>
 </div>
 
 <h4 id=spec--check--value>(srfi 283) check-of obj ⟹ procedure | #f <a href="#spec--check--value">#</a></h4>
 
 <p>
-  Returns the check matching the <var>obj</var>, as a procedure that this <var>obj</var> must satisfy.
+  Returns the check matching the <var>obj</var>, as a procedure (predicate) that this <var>obj</var> must satisfy.
+  (I.e. this procedure must return <code>#t</code> when applied to the <var>obj</var>.)
   The implementation can also return <code>#f</code> in case the check cannot be introspected &mdash;
   or at any time really.
 </p>
@@ -268,8 +298,12 @@ and allows peeking behind the implementation scaffolds for types.
 <pre>
 (check-of 3)
 ;; =&gt; <a href="https://standards.scheme.org/r7rs-html5/index.html#exact-integer?">#&lt;procedure exact-integer?&gt;</a>
+
 (check-of check-of)
 ;; =&gt; <a href="https://standards.scheme.org/r7rs-html5/index.html#procedure?">#&lt;procedure procedure?&gt;</a>
+
+(check-of implementation-specific-object)
+;; =&gt; #f
 </pre>
 
 <h3 id=spec--type>Type-level API</h3>
@@ -298,14 +332,25 @@ and allows peeking behind the implementation scaffolds for types.
 ;; Using Chibi Scheme syntax and square brackets as alternatives to parentheses for readability
 (procedure-types-of +)
 ;; =&gt; ([#&lt;type "Number"&gt; (#&lt;type "Number"&gt;)])
+
 (procedure-types-of vector-ref)
 ;; =&gt; ([(#&lt;type "Vector"&gt; #&lt;type "Integer"&gt;) (#f)])
+
 (procedure-types-of string-copy)
 ;; =&gt; ([(#&lt;type "String"&gt;) (#&lt;type "String"&gt;)]
        [(#&lt;type "String"&gt; #&lt;type "Integer"&gt;) (#&lt;type "String"&gt;)]
        [(#&lt;type "String"&gt; #&lt;type "Integer"&gt; #&lt;type "Integer"&gt;) (#&lt;type "String"&gt;)])
+
 (procedure-types-of procedure-types-of)
 ;; =&gt; ([(#&lt;type "Procedure"&gt;) (#f)])
+
+;; Extended lambda list using Guile syntax
+(procedure-types-of a-really-involved-extended-arglist-procedure)
+;; => ([(#&lt;type "String"&gt; #&lt;type "Procedure"&gt;
+         #:optional #&lt;type "Number"&gt;
+         #:key (d #&lt;type "Integer"&gt;)
+         #:rest #f)
+        (#&lt;type "Integer"&gt;)])
 </pre>
 
 <h4 id=spec--type--value>(srfi 283) type-of obj ⟹ implementation-specific <a href="#spec--type--value">#</a></h4>
@@ -319,6 +364,7 @@ and allows peeking behind the implementation scaffolds for types.
 ;; Examples from Chibi Scheme
 (type-of 3)
 ;; =&gt; #&lt;type "Integer"&gt;
+
 (type-of vector-copy!)
 ;; =&gt; #&lt;type "Procedure"&gt;
 </pre>
@@ -334,27 +380,35 @@ and allows peeking behind the implementation scaffolds for types.
 <h4 id=spec--util--check-to-sexp>(srfi 283) check-&gt;sexp proc ⟹ list | symbol | #f <a href="#spec--util--check-to-sexp">#</a></h4>
 
 <p>
-  Working with checking procedures is not entirely worry-free.
-  Given that Scheme has no <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--procedure">procedure introspection</a> facilities in the standard,
-  even getting a procedure name is an adventure in itself.
-  Thus the need for a helper that translates the opaque procedures into something printable and graspable.
-</p>
-
-<p>
   <code>check-&gt;sexp</code> converts the passed-in check procedure
   into a symbol (in case of simple predicates, like <code>integer?</code>),
-  list (for more complex ones, like <code>(<a href="https://srfi.schemers.org/srfi-26/srfi-26.html">cut</a> <a href="https://standards.scheme.org/r7rs-html5/index.html#eqv?">eqv?</a> &lt;> 3)</code>),
+  list (for more complex ones, like <code>(<a href="https://srfi.schemers.org/srfi-26/srfi-26.html">cut</a> <a href="https://standards.scheme.org/r7rs-html5/index.html#eqv?">eqv?</a> &lt;&gt; 3)</code>),
   or returns <code>#f</code> (in case the conversion is unsuccessful).
 </p>
 
 <pre>
 (check-&gt;sexp procedure?)
 ;; =&gt; procedure? ;; Symbol
+
 (check-&gt;sexp (disjoin procedure? integer?))
 ;; =&gt; (disjoin procedure? integer?) ;; S-expression
+
 (check-&gt;sexp some-unknown-or-non-inspectable-check)
 ;; =&gt; #f
 </pre>
+
+<div class=note>
+<p>
+Note that “S-expression” in <code>check-&gt;sexp</code> and <code>type-&gt;sexp</code> is deliberately not defined precisely.
+It might be any datum that an implementation deems proper to return to the caller of these.
+While it is recommended to return
+<a href="https://standards.scheme.org/r7rs-html5/index.html#eval">eval</a>-uatable s-expressions,
+it is clear that such evaluation will always be at best heuristical.
+So the only solid use-case for <code>check-&gt;sexp</code> return value is display and user communication,
+not full program analysis
+or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--procedure">procedure introspection</a>.
+</p>
+</div>
 
 <h4 id=spec--util--type-to-check>(srfi 283) type-&gt;check type ⟹ procedure | #f <a href="#spec--util--type-to-check">#</a></h4>
 
@@ -366,8 +420,11 @@ and allows peeking behind the implementation scaffolds for types.
   Or <code>#f</code> in case this check cannot be inferred for some reason.
 </p>
 
+<h4 id=spec--util--type-to-sexp>(srfi 283) type-&gt;sexp type ⟹ list | symbol | #f <a href="#spec--util--type-to-sexp">#</a></h4>
+
 <p>
-  So, to get a human / machine readable representation of a type one may use something like:
+  This returns an s-expression representing the provided <var>type</var>.
+  <code>type-&gt;sexp</code> can be defined as using the two utils above:
 </p>
 
 <pre>
@@ -378,6 +435,7 @@ and allows peeking behind the implementation scaffolds for types.
      [else #f])
     =&gt; check-&gt;sexp]
    [else #f]))
+
 ;; Or, using <a href="https://srfi.schemers.org/srfi-2/srfi-2.html">SRFI-2 and-let*</a>
 (define (type-&gt;sexp type)
   (and-let* ([type type]
@@ -385,6 +443,12 @@ and allows peeking behind the implementation scaffolds for types.
              [sexp (check-&gt;sexp check)])
     sexp))
 </pre>
+
+<p>
+  However, defining it as independent procedure might be useful for cases
+  where converting a type to a check might lose some important information or fail outright.
+  Thus specification of it as a separate procedure.
+</p>
 
 <h4 id=spec--util--symbol>Symbol Type Introspection</h4>
 
@@ -408,17 +472,23 @@ and allows peeking behind the implementation scaffolds for types.
   <a href="https://github.com/scheme-requests-for-implementation/srfi-283">this SRFI’s repository</a>.
 </p>
 
+<p>
+  Arne Babenhauserheide have also kindly included an implementation of a subset of this SRFI on top of SRFI 284
+  <a href="https://github.com/scheme-requests-for-implementation/srfi-284">in SRFI 284 repository</a>.
+</p>
+
 <h2 id="acknowledgements">Acknowledgements</h2>
 
 <p>
   Thanks to Peter McGoron for the discussion of an earlier design of this SRFI, then part of SRFI 273.
-  Also thanks to him for suggestions on more detailed types from <code>procedure-types-of</code> and <code>type-&gt;check</code>.
+  Also thanks to him for suggestions on more detailed types for <code>procedure-types-of</code> and <code>type-&gt;check</code>.
 </p>
 
 <p>
   Thanks to Arne Babenhauserheide for a splendid revision of the Rationale section.
-  And for creating <a href="https://srfi.schemers.org/srfi-284/srfi-284.html">SRFI-284: define-typed</a>
-  with an explicit goal of supporting SRFI 283.
+  And for creating <a href="https://srfi.schemers.org/srfi-284/srfi-284.html">SRFI 284: define-typed</a>
+  with an explicit goal of supporting this SRFI.
+  And numerous questions that arose during implementation of this SRFI on top of SRFI 284.
 </p>
 
 <p>
