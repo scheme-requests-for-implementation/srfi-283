@@ -18,6 +18,12 @@ SPDX-License-Identifier: MIT
           padding: 1em;
           margin: 1em 0em;
       }
+
+      h2 > a[href^="#"]::before,
+      h3 > a[href^="#"]::before,
+      h4 > a[href^="#"]::before {
+        content: "#";
+      }
     </style>
   </head>
   <body>
@@ -63,19 +69,19 @@ SPDX-License-Identifier: MIT
       <li>
         <a href="#spec--check">Check-level API</a>
         <ul>
-          <li><a href="#spec--check--procedure">procedure-checks-of proc ⟹ &lt;signatures&gt;</a></li>
+          <li><a href="#spec--check--procedure">procedure-checks-of proc ⟹ &lt;signatures></a></li>
           <li><a href="#spec--check--value">check-of obj ⟹ procedure | #f</a></li>
         </ul>
       </li>
       <li>
         <a href="#spec--type">Type-level API</a>
         <ul>
-          <li><a href="#spec--type--procedure">procedure-types-of proc ⟹ &lt;signatures&gt; (modified)</a></li>
+          <li><a href="#spec--type--procedure">procedure-types-of proc ⟹ &lt;signatures> (modified)</a></li>
           <li><a href="#spec--type--value">type-of obj ⟹ implementation-specific</a></li>
         </ul>
       </li>
       <li>
-        <a href="#spec--util">Utilities #</a>
+        <a href="#spec--util">Utilities</a>
         <ul>
           <li><a href="#spec--util--check-to-sexp">check->sexp proc ⟹ list | symbol | #f</a></li>
           <li><a href="#spec--util--type-to-check">type->check type ⟹ procedure | #f</a></li>
@@ -124,7 +130,7 @@ and allows peeking behind the implementation scaffolds for types.
   whatever they might mean.
 </p>
 
-<h3 id="spec--check">Check-level API <a href="#spec--check">#</a></h3>
+<h3 id="spec--check">Check-level API <a href="#spec--check"></a></h3>
 
 <p>
   Checks, using the terminology of SRFI 253, might be the wrong basis for program checking.
@@ -153,7 +159,7 @@ and allows peeking behind the implementation scaffolds for types.
     <a href="#spec--util--check-to-sexp">check-&gt;sexp</a> procedure to turn checks into parseable s-expressions.
 </div>
 
-<h4 id=spec--check--procedure>(srfi 283) procedure-checks-of proc ⟹ &lt;signatures&gt;<a href="#spec--check--procedure">#</a></h4>
+<h4 id=spec--check--procedure>(srfi 283) procedure-checks-of proc ⟹ &lt;signatures&gt;<a href="#spec--check--procedure"></a></h4>
 
 <p>
   Procedure check introspection API.
@@ -286,7 +292,7 @@ and allows peeking behind the implementation scaffolds for types.
 </ul>
 </div>
 
-<h4 id=spec--check--value>(srfi 283) check-of obj ⟹ procedure | #f <a href="#spec--check--value">#</a></h4>
+<h4 id=spec--check--value>(srfi 283) check-of obj ⟹ procedure | #f <a href="#spec--check--value"></a></h4>
 
 <p>
   Returns the check matching the <var>obj</var>, as a procedure (predicate) that this <var>obj</var> must satisfy.
@@ -315,7 +321,7 @@ and allows peeking behind the implementation scaffolds for types.
   This section details on the forms working with types instead of checks.
 </p>
 
-<h4 id=spec--type--procedure>(srfi 283) procedure-types-of proc ⟹ &lt;signatures&gt; (modified) <a href="#spec--type--procedure">#</a></h4>
+<h4 id=spec--type--procedure>(srfi 283) procedure-types-of proc ⟹ &lt;signatures&gt; (modified) <a href="#spec--type--procedure"></a></h4>
 
 <p>
   Returns a <a href="#spec--check--procedure">procedure-checks-of</a>-like value—list of signatures.
@@ -353,7 +359,7 @@ and allows peeking behind the implementation scaffolds for types.
         (#&lt;type "Integer"&gt;)])
 </pre>
 
-<h4 id=spec--type--value>(srfi 283) type-of obj ⟹ implementation-specific <a href="#spec--type--value">#</a></h4>
+<h4 id=spec--type--value>(srfi 283) type-of obj ⟹ implementation-specific <a href="#spec--type--value"></a></h4>
 
 <p>
   Returns an implementation-specific object representing the type of <var>obj</var>.
@@ -369,7 +375,7 @@ and allows peeking behind the implementation scaffolds for types.
 ;; =&gt; #&lt;type "Procedure"&gt;
 </pre>
 
-<h3 id=spec--util>Utilities <a href="#spec--util">#</a></h3>
+<h3 id=spec--util>Utilities <a href="#spec--util"></a></h3>
 
 <p>
   Neither checks nor types are particularly easy to work with.
@@ -377,7 +383,7 @@ and allows peeking behind the implementation scaffolds for types.
   Thus these utilities.
 </p>
 
-<h4 id=spec--util--check-to-sexp>(srfi 283) check-&gt;sexp proc ⟹ list | symbol | #f <a href="#spec--util--check-to-sexp">#</a></h4>
+<h4 id=spec--util--check-to-sexp>(srfi 283) check-&gt;sexp proc ⟹ list | symbol | #f <a href="#spec--util--check-to-sexp"></a></h4>
 
 <p>
   <code>check-&gt;sexp</code> converts the passed-in check procedure
@@ -410,7 +416,7 @@ or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--p
 </p>
 </div>
 
-<h4 id=spec--util--type-to-check>(srfi 283) type-&gt;check type ⟹ procedure | #f <a href="#spec--util--type-to-check">#</a></h4>
+<h4 id=spec--util--type-to-check>(srfi 283) type-&gt;check type ⟹ procedure | #f <a href="#spec--util--type-to-check"></a></h4>
 
 <p>
   Implementation-specific types are inherently… implementation-specific,
@@ -420,7 +426,7 @@ or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--p
   Or <code>#f</code> in case this check cannot be inferred for some reason.
 </p>
 
-<h4 id=spec--util--type-to-sexp>(srfi 283) type-&gt;sexp type ⟹ list | symbol | #f <a href="#spec--util--type-to-sexp">#</a></h4>
+<h4 id=spec--util--type-to-sexp>(srfi 283) type-&gt;sexp type ⟹ list | symbol | #f <a href="#spec--util--type-to-sexp"></a></h4>
 
 <p>
   This returns an s-expression representing the provided <var>type</var>.
