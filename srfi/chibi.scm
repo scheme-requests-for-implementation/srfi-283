@@ -52,6 +52,14 @@
         ((Opcode Procedure) procedure?)
         (else #f))))
 
+(define (type->sexp type)
+  (cond
+   ((cond
+     (type => type->check)
+     (else #f))
+    => check->sexp)
+   (else #f)))
+
 (define (check-of datum)
   (cond
    ((eof-object? datum) eof-object?)

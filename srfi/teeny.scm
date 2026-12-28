@@ -78,6 +78,14 @@
     [(number) number?]
     [else #f]))
 
+(define (type->sexp type)
+  (cond
+   [(cond
+     [type => type->check]
+     [else #f])
+    => check->sexp]
+   [else #f]))
+
 (define (check-of datum)
   (cond
    ;; Special constant, the only-ish in Teeny
