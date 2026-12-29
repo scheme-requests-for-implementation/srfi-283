@@ -31,7 +31,7 @@ SPDX-License-Identifier: MIT
 
 <p>by Artyom Bologov</p>
 
-<h2 id="status">Status</h2>
+<h2 id="status">Status <a href="#status"></a></h2>
 
     <p>This SRFI is currently in <em>draft</em> status.  Here is <a href="https://srfi.schemers.org/srfi-process.html">an explanation</a> of each status that a SRFI can hold.  To provide input on this SRFI, please send email to <code><a href="mailto:srfi+minus+283+at+srfi+dotschemers+dot+org">srfi-283@<span class="antispam">nospam</span>srfi.schemers.org</a></code>.  To subscribe to the list, follow <a href="https://srfi.schemers.org/srfi-list-subscribe.html">these instructions</a>.  You can access previous messages via the mailing list <a href="https://srfi-email.schemers.org/srfi-283/">archive</a>.</p>
     <ul>
@@ -43,7 +43,7 @@ SPDX-License-Identifier: MIT
       <li>Draft #4 published: 2026-11-16</li>
     </ul>
 
-<h2 id="abstract">Abstract</h2>
+<h2 id="abstract">Abstract <a href="#abstract"></a></h2>
 
 <p>
   This SRFI focuses on the introspection and type inference sides of typing / checking.
@@ -54,13 +54,13 @@ SPDX-License-Identifier: MIT
   while <a href="#spec--util--check-to-sexp">check-&gt;sexp</a> and <a href="#spec--util--type-to-sexp">type-&gt;sexp</a> provide ways to serialize opaque checks / types into more readable s-expressions.
 </p>
 
-<h2 id="issues">Issues</h2>
+<h2 id="issues">Issues <a href="#issues"></a></h2>
 
 <ul>
   <li>There is not yet a sample implementation.</li>
   <li>There are not yet enough examples..</li></ul>
 
-<h2 id="toc">Table of Contents</h2>
+<h2 id="toc">Table of contents</h2>
 <ul>
   <li><a href="#rationale">Rationale</a></li>
   <li>
@@ -96,7 +96,7 @@ SPDX-License-Identifier: MIT
   <li><a href="#copyright">Copyright</a></li>
 </ul>
 
-<h2 id="rationale">Rationale</h2>
+<h2 id="rationale">Rationale <a href="#rationale"></a></h2>
 
 <p>
   Introspection of requirements for procedure arguments and guarantees of
@@ -121,7 +121,7 @@ and allows peeking behind the implementation scaffolds for types.
   Overall, this SRFI does nothing revolutionary (unless one is a static typing enthusiast thinking of types as a non-introspectable, purely compile-time artifact.)
 </p>
 
-<h2 id="spec">Specification</h2>
+<h2 id="spec">Specification <a href="#spec"></a></h2>
 
 <p>
   There are two main concepts / levels in this specification: check-level and type-level.
@@ -312,7 +312,7 @@ and allows peeking behind the implementation scaffolds for types.
 ;; =&gt; #f
 </pre>
 
-<h3 id=spec--type>Type-level API</h3>
+<h3 id=spec--type>Type-level API <a href="#spec--type"></a></h3>
 
 <p>
   While checks might be a useful and portable way to reason about values,
@@ -456,7 +456,7 @@ or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--p
   Thus specification of it as a separate procedure.
 </p>
 
-<h4 id=spec--util--symbol>Symbol Type Introspection</h4>
+<h4 id=spec--util--symbol>Symbol Type Introspection <a href="#spec--util--symbol"></a></h4>
 
 <p>
   Early drafts of this SRFI included <code>symbol-check-of</code> and <code>symbol-type-of</code> procedures.
@@ -471,7 +471,7 @@ or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--p
   But the complicated questions have to be answered for these.
 </p>
 
-<h2 id="implementation">Implementation</h2>
+<h2 id="implementation">Implementation <a href="#implementation"></a></h2>
 
 <p>
   You can find a sample implementation (for Chibi Scheme and Teeny Scheme) in
@@ -483,7 +483,7 @@ or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--p
   <a href="https://github.com/scheme-requests-for-implementation/srfi-284">in SRFI 284 repository</a>.
 </p>
 
-<h2 id="acknowledgements">Acknowledgements</h2>
+<h2 id="acknowledgements">Acknowledgements <a href="#acknowledgements"></a></h2>
 
 <p>
   Thanks to Peter McGoron for the discussion of an earlier design of this SRFI, then part of SRFI 273.
@@ -501,7 +501,7 @@ or <a href="https://srfi.schemers.org/srfi-279/srfi-279.html#spec--properties--p
   Thanks to Arthur Gleckler for shepherding the SRFI process all these years.
 </p>
 
-<h2 id="copyright">Copyright</h2>
+<h2 id="copyright">Copyright <a href="#copyright"></a></h2>
 <p>&copy; 2026 Artyom Bologov.</p>
 
 <p>
